@@ -1,0 +1,1539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#083f3b">
+<title>NTU EEE 选课助手 · 2026/27 第二学期</title>
+<meta name="description" content="NTU MSc ET / ICME 同学的第二学期选课助手。按星期找课，生成周课表与考试日历，核对时间冲突。">
+<meta property="og:title" content="NTU EEE 选课助手 · 2026/27 第二学期">
+<meta property="og:description" content="30 门课程的中英文对照、周课表和考试日历。选择保存在自己的浏览器中。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%23083f3b'/%3E%3Cpath d='M7 10h22v18H7zM7 15h22M13 7v5M23 7v5' fill='none' stroke='%23ebfff2' stroke-width='2.3'/%3E%3Cpath d='m13 21 4 4 7-7' fill='none' stroke='%23ffd580' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{
+ --ink:#172e31;--sub:#53676b;--muted:#61767a;--rule:#e1e9e7;--soft:#f5f8f7;
+ --green:#096452;--deep:#083f3b;--light:#e5f4ed;--rust:#975119;--gold:#ffdc94;
+ --red:#af302d;--redbg:#ffefed;--radius:16px;--pad:clamp(16px,1.65vw,26px);
+ --shadow:0 3px 14px rgba(24,57,52,.036),0 1px 2px rgba(24,57,52,.025);
+ font-family:"Inter","Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ font-size:14px;color:var(--ink);line-height:1.5;background:#f1f5f4;
+ font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%;
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,h4,p,ul{margin:0}
+button,a,input,select,summary{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a,summary,select{cursor:pointer}
+button,select,input{border:0;border-radius:0;background:transparent;margin:0;padding:0}
+button:disabled{cursor:default;color:#859593}
+button{display:inline-flex;gap:6px;align-items:center;justify-content:center;transition:background-color .15s,color .15s,border-color .15s}
+button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #26a690;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(1px)}
+a{color:var(--green);text-underline-offset:3px}
+svg{display:block}
+.i{width:17px;height:17px;flex-shrink:0;display:inline-block;vertical-align:-.19em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.wrap{width:min(1512px,94%);margin-inline:auto}
+.mast{position:relative;isolation:isolate;overflow:hidden;color:white;background:linear-gradient(105deg,#073c39 8%,#0a5149 60%,#0a413e)}
+.mast-inner{min-height:108px;display:flex;align-items:center;justify-content:space-between;gap:15px;position:relative}
+.campus{position:absolute;z-index:-1;left:53%;bottom:0;transform:translateX(-50%);height:100%;width:auto;pointer-events:none}
+.identity,.mast-links,.label-line,.row,.actions,.title,.stack,.keyline,.stats,.metadata,.switch,.tag,.status,.course-title,.day-group,.details-bar,.key,.legend{display:flex;align-items:center}
+.identity{gap:16px}
+.mark{height:48px;width:48px;flex:none}
+h1{font-size:clamp(21px,2vw,28px);line-height:1.3;letter-spacing:.005em;font-weight:730}
+.identity p{color:#c2e4d9;margin-top:5px;font-size:13px;font-weight:500}
+.identity p span{margin:0 8px;color:#75ae9f}
+.mast-links{gap:20px;font-size:13px;font-weight:600}
+.mast-links a,.mast-links button{color:white;text-decoration:none;display:flex;align-items:center;gap:6px}
+.mast-links a{border:1px solid #ffffff52;border-radius:9px;padding:9px 14px;background:#ffffff0d}
+.mast-links .i{height:16px;width:16px}
+.mast-links a:hover{background:#ffffff22}
+.mast-links button:hover{color:var(--gold)}
+.workspace{display:grid;grid-template-columns:minmax(406px,.84fr) minmax(0,1.37fr);gap:20px;margin-top:22px;align-items:start}
+.panel{min-width:0;background:#fff;border:1px solid #dce6e2;border-radius:var(--radius);box-shadow:var(--shadow)}
+.plans{display:grid;gap:18px;min-width:0}
+.plans>.panel{padding:var(--pad)}
+.title{gap:10px;min-width:0}
+.title>.i{width:21px;height:21px;color:var(--green);stroke-width:1.9}
+h2{font-weight:710;font-size:20px;letter-spacing:.01em}
+.row{justify-content:space-between;gap:12px;flex-wrap:wrap}
+.subtle{color:var(--muted);font-size:12px}
+.counter{font-size:12px;font-weight:600;color:var(--green);background:var(--light);padding:3px 9px;border-radius:7px}
+.mobile-nav,.phone-only,.print-only{display:none}
+.catalogue{position:sticky;top:16px;display:flex;flex-direction:column;max-height:max(535px,calc(100dvh - 32px));overflow:hidden}
+.cat-head{padding:var(--pad) var(--pad) 15px;position:relative;z-index:2;border-bottom:1px solid var(--rule)}
+#only-picked{font-size:13px;color:var(--sub);line-height:1.6;gap:7px}
+#only-picked::before{content:"";border:1px solid #c7d4d1;box-shadow:inset 0 0 0 3px white;background:#fff;width:14px;height:14px;border-radius:5px}
+#only-picked[aria-pressed=true]{color:var(--green);font-weight:600}
+#only-picked[aria-pressed=true]::before{background:var(--green);border-color:var(--green)}
+.search-row{display:grid;grid-template-columns:1fr minmax(109px,31%);gap:9px;margin:17px 0 12px}
+.search,.selectbox{position:relative;min-width:0;border-radius:9px;background:#f8faf9;border:1px solid #d9e3df;display:flex;align-items:center;height:41px;color:var(--ink)}
+.search:focus-within,.selectbox:focus-within{box-shadow:0 0 0 3px #d5efe6;border-color:#2e8873}
+.search .i,.selectbox .i{position:absolute;pointer-events:none;left:12px;color:var(--muted)}
+.selectbox .i{left:auto;right:10px;width:15px}
+.search input,.selectbox select{width:100%;height:100%;min-width:0;font-size:13px;padding:0 10px 0 36px;outline:none}
+.selectbox select{appearance:none;padding:0 24px 0 12px}
+.search input::placeholder{color:#738482}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#eff4f2;border-radius:10px;padding:4px;gap:2px}
+.days button{padding:7px 0;min-width:0;border-radius:7px;flex-flow:column;gap:0;font-weight:620;font-size:13px;color:var(--sub)}
+.days small{display:block;font-size:11px;font-weight:500;line-height:1.45;color:var(--muted)}
+.days button:hover{background:#e1ebe7}
+.days button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 4px #18493417}
+.days button[aria-pressed=true] small{color:#c3ead9}
+#filter-status:empty{display:none}
+#filter-status{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--green)}
+.link-btn{color:var(--green);font-size:13px;font-weight:600}
+.link-btn:hover,.quiet:hover:not(:disabled){text-decoration:underline;text-underline-offset:4px}
+.course-list{overflow:auto;scrollbar-width:thin;scrollbar-color:#cbdad4 transparent;min-height:0}
+.day-group{gap:9px;padding:9px var(--pad);background:#f7faf9;border-bottom:1px solid #e8efec;font-size:12px;color:#4a6c62;position:sticky;top:0;z-index:1}
+.day-group strong{font-size:13px;font-weight:680}
+.day-group span{font-weight:600;color:#758780;letter-spacing:.09em;font-size:11px}
+.day-group small{margin-left:auto;font-size:12px}
+.course{padding:17px var(--pad) 14px;border-bottom:1px solid var(--rule);position:relative}
+.course:last-child{border-bottom:0}
+.course.active{background:linear-gradient(95deg,#edf9f3,#f8fcfa);box-shadow:inset 3px 0 var(--green)}
+.course-main{padding-right:83px}
+.course-title{gap:8px;flex-wrap:wrap}
+.code{font-weight:735;font-size:17px;letter-spacing:.015em;line-height:1.2}
+.tag{display:inline-flex;justify-content:center;border-radius:5px;padding:2px 7px;font-size:11px;line-height:1.6;font-weight:600;white-space:nowrap}
+.ge{background:#e6effc;color:#355b91}
+.se{background:#fdf0d9;color:#8c530e}
+.check{background:#fff1df;color:#8d4c17}
+.group{color:var(--sub);font-weight:600;font-size:12px}
+.course h4{font-size:16px;font-weight:660;margin:6px 0 1px;line-height:1.42}
+.eng{font-size:12.5px;color:var(--sub);line-height:1.4;overflow-wrap:anywhere}
+.pick{border:1px solid #b9d7cd;color:var(--green);background:#fbfefd;font-size:13px;font-weight:650;border-radius:9px;position:absolute;top:18px;right:var(--pad);padding:7px 11px;gap:4px;min-height:36px}
+.pick .i{width:16px;height:16px;stroke-width:2.1}
+.pick[aria-pressed=true],.pick:hover{background:var(--green);color:white;border-color:var(--green)}
+.pick[aria-pressed=true]:hover{background:var(--deep)}
+.times{margin-top:12px;display:grid;gap:5px;color:#2c4344;font-size:13px}
+.keyline{gap:8px;flex-wrap:wrap;row-gap:3px;line-height:1.5}
+.key{color:var(--sub);gap:6px;flex:none}
+.key .i{color:#40806f;width:15px;height:15px}
+.key.exam .i{color:#a66c2e}
+.keyline time{font-weight:600;white-space:nowrap}
+.venue{font-size:12px;color:var(--muted);display:inline-block}
+.keyline.clash,.keyline.clash .key,.keyline.clash .i,.bad{color:var(--red)}
+.tag.bad{background:#fee9e6}
+.warning{display:flex;align-items:flex-start;gap:6px;color:var(--rust);font-size:12px;margin-top:7px}
+.warning .i{margin-top:2px;width:15px;height:15px}
+details.info{margin-top:8px}
+summary{list-style:none;display:flex;align-items:center;gap:5px}
+summary::-webkit-details-marker{display:none}
+details[open]>summary .i{transform:rotate(180deg)}
+details.info summary{width:fit-content;color:var(--green);font-weight:550;font-size:12px;min-height:22px}
+details.info summary .i{width:14px;height:14px}
+.extra{color:var(--sub);background:var(--soft);padding:12px 13px;font-size:13px;border-radius:10px;margin-top:7px;line-height:1.65;overflow-wrap:anywhere}
+.extra>*+*{margin-top:6px}
+.paper-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.paper-row select{padding:4px 8px;border-radius:6px;border:1px solid #c7d5cf;background:white;font-size:12px}
+.empty{text-align:center;padding:42px 15px;color:var(--sub)}
+.empty button{margin:10px auto 0;display:flex;padding:9px}
+.actions{gap:15px}
+.quiet{font-size:13px;line-height:1.4;color:var(--sub);min-height:32px;gap:5px}
+.quiet .i{width:16px;height:16px}
+.stats{margin:15px 0;gap:6px 19px;flex-wrap:wrap;color:var(--sub);font-size:13px}
+.stats b{font-size:16px;color:var(--ink);margin-right:4px}
+.stats .total{color:var(--green);font-size:17px}
+.stat-sep{width:1px;height:15px;display:block;background:#d5e0dc;margin-inline:-3px}
+.stats .status{gap:5px;color:var(--green);margin-left:auto;font-size:12px;font-weight:630}
+.status.bad{color:var(--red)}
+.status.pending{color:var(--rust)}
+.picked{display:flex;gap:7px;flex-wrap:wrap}
+.picked:not(:empty){margin:0 0 15px}
+.picked button{background:var(--tint);border-radius:7px;color:var(--main);font-size:12px;font-weight:650;padding:5px 8px 5px 10px;gap:7px}
+.picked button:hover{box-shadow:inset 0 0 0 1px currentColor}
+.picked .i{width:14px;height:14px}
+.t0{--tint:#e0f3eb;--main:#12604b;--edge:#26886e}
+.t1{--tint:#e7eefa;--main:#224d94;--edge:#5b83d6}
+.t2{--tint:#fff0d5;--main:#834610;--edge:#d59636}
+.t3{--tint:#edeafc;--main:#5e3f99;--edge:#9272d6}
+.t4{--tint:#dff2f6;--main:#13586d;--edge:#4899b1}
+.t5{--tint:#f8e8f1;--main:#7a3d68;--edge:#be709c}
+.conflict{--tint:var(--redbg);--main:#a42325;--edge:#d44542}
+.week,.cal{border:1px solid #dbe6e2;border-radius:12px;overflow:hidden;display:grid;gap:1px;background:var(--rule)}
+.week{grid-template-columns:86px repeat(5,minmax(0,1fr))}
+.week>*,.cal>*{min-width:0;background:white}
+.week .week-head,.cal .cal-head{display:flex;align-items:center;justify-content:center;gap:6px;background:#f5f9f7;min-height:41px;font-size:13px;color:#344c4b;font-weight:640}
+.week-head small{font-size:10px;color:#778a87;letter-spacing:.04em;font-weight:550}
+.week-head:first-child{color:var(--muted);font-size:12px}
+.week .period{display:flex;justify-content:center;align-items:center;flex-direction:column;background:#fbfcfb;gap:3px;color:var(--sub)}
+.period b{font-weight:640;color:#395653;font-size:13px}
+.period small{font-size:11px}
+.slot{display:flex;flex-direction:column;gap:4px;min-height:78px;padding:5px}
+.slot.empty-slot{background:repeating-linear-gradient(-45deg,#fdfefd,#fdfefd 5px,#f8faf9 5px,#f8faf9 6px)}
+.slot-link{flex:1;align-self:stretch;font-size:12px;color:#387863;gap:4px;border:1px dashed #cae1d7;background:#f7fcf9;border-radius:8px;min-height:60px}
+.slot-link .i{width:15px;height:15px}
+.slot-link:hover,.slot-link.active{background:#e1f3ea;color:#035440;border-color:#65aa90}
+.event,.exam-event{background:var(--tint);color:var(--main);border-radius:7px;border-left:3px solid var(--edge);padding:7px;flex-direction:column;gap:1px;align-items:flex-start;text-align:left;overflow-wrap:anywhere}
+.event{flex:1;line-height:1.42}
+.event strong,.exam-event strong{font-size:12px;font-weight:735;letter-spacing:.006em}
+.event span,.event time,.exam-event time,.event small{font-size:11px}
+.event time,.exam-event time{white-space:nowrap}
+.event.pending{background:#fffbf0;border:1px dashed #dcac65;color:#8f5714;font-weight:600;font-size:12px}
+.event:hover,.exam-event:hover{box-shadow:inset 0 0 0 1px var(--edge)}
+.conflict em{font-size:11px;font-style:normal;font-weight:700}
+.legend{margin-top:12px;gap:6px;font-size:12px;color:var(--muted);line-height:1.6}
+.legend .i{width:15px;height:15px}
+.warnings:empty{display:none}
+.alert{position:relative;display:flex;gap:9px;font-size:13px;line-height:1.55;margin-top:12px;background:#fff6e4;border-radius:9px;padding:11px 13px;color:#895018}
+.alert .i{margin-top:2px}
+.alert.danger{color:#9d2927;background:var(--redbg)}
+.alert b{font-weight:700}
+.alert p{margin-top:3px}
+.switch{border-radius:9px;background:#eef3f1;padding:3px;gap:2px}
+.switch button{min-height:30px;padding:4px 12px;border-radius:7px;font-size:13px;color:var(--sub);white-space:nowrap}
+.switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #10272914;color:var(--green);font-weight:660}
+.exam-desc{color:var(--sub);margin:8px 0 16px;font-size:13px}
+.cal{grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal .cal-head{min-height:33px;font-size:12px}
+.cal .weekend{background:#f9faf9;color:#7b8986}
+.cal .cal-blank{background:#f5f8f7}
+.date-cell{min-height:70px;padding:6px;position:relative;display:flex;flex-direction:column;gap:4px}
+.date-cell .num{font-size:12px;font-weight:600;color:#6c7e7c;line-height:1.6}
+.date-cell[data-test-day] .num{font-weight:700;color:var(--green)}
+.date-cell.weekend .num{color:#81918c}
+.date-cell.hit,.date-cell.target{background:#f3faf5}
+.date-cell .num.month-start{color:#215c52}
+.date-cell.collision{background:#fff8f7}
+.date-cell.collision .num{color:var(--red)}
+.date-search{margin-top:auto;justify-content:flex-start;gap:6px;font-size:12px;font-weight:600;padding:5px 7px;border-radius:6px;background:#e8f5ee;color:var(--green);text-align:left}
+.date-search::before,.dot{content:"";width:6px;height:6px;border-radius:50%;display:inline-block;flex:none;background:currentColor}
+.date-search:hover,.date-search.active{color:white;background:var(--green)}
+.exam-event{width:100%;padding:5px 6px;line-height:1.4}
+.exam-event strong{font-size:12px}
+.exam-summary{margin-top:16px}
+.summary-title{font-size:13px;color:#445e59;font-weight:650;margin-bottom:5px}
+.agenda{display:grid;grid-template-columns:104px 1fr;gap:8px 12px;background:var(--tint);border-radius:7px;padding:9px 11px;text-align:left;width:100%;font-size:13px;color:var(--main);margin-top:6px}
+.agenda span{min-width:0}
+.agenda small{font-size:12px}
+.agenda time,.agenda strong{font-weight:650}
+.agenda .agenda-date{font-size:12px}
+.agenda span:last-child{overflow-wrap:anywhere}
+.no-exam{margin-top:14px;color:var(--sub);font-size:13px;line-height:1.8}
+.no-exam b{color:var(--ink);margin-right:6px}
+.footer{display:flex;align-items:center;gap:10px 25px;padding:22px 0 32px;font-size:12px;color:var(--sub);flex-wrap:wrap}
+.footer a{text-decoration:none}
+.footer p{margin-right:auto}
+.footer button{font-size:12px}
+dialog{border:none;border-radius:18px;padding:24px;width:min(calc(100% - 32px),510px);box-shadow:0 20px 65px #14342f35;background:white;color:var(--ink);max-height:85dvh}
+dialog::backdrop{background:#092d2d69;backdrop-filter:blur(3px)}
+dialog h3{font-size:15px;margin:18px 0 3px}
+dialog p{color:var(--sub);line-height:1.75}
+dialog .dialog-close{background:var(--soft);height:36px;width:36px;border-radius:50%;margin-left:auto}
+dialog .pick{position:static;width:100%;margin-top:19px;min-height:43px}
+dialog .row{flex-wrap:nowrap}
+.toast{position:fixed;max-width:calc(100vw - 20px);left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);padding:11px 16px;z-index:10;display:flex;align-items:center;gap:20px;border-radius:12px;background:#142f2b;color:white;box-shadow:0 5px 20px #1a342743;font-size:13px;width:max-content}
+.toast button{color:#a8f2cf;font-weight:650;flex-shrink:0;min-height:25px}
+@media(min-width:1600px){.wrap{width:min(1520px,91%)}}
+@media(max-width:1280px){
+ .wrap{width:95%}.workspace{gap:15px}.plans{gap:15px}.plans>.panel{padding:17px}
+ .week{grid-template-columns:75px repeat(5,minmax(0,1fr))}.week-head small{display:none}
+ .period small{font-size:10px}.slot{padding:3px}.event{padding:5px}.date-cell{padding:4px}.exam-event{padding:4px}.date-search{font-size:11px}
+ .exam-event time{font-size:10px}.stats{gap:5px 14px}.campus{left:56%}
+}
+@media(min-width:981px) and (max-width:1130px){
+ .workspace{grid-template-columns:384px minmax(0,1fr)}.plans>.panel{padding:14px}.date-search{padding:4px;gap:3px}
+ .exam-event strong{font-size:11px}.exam-event{padding:3px 2px}.exam-event time{letter-spacing:-.35px}
+ .slot-link{border:0;font-size:11px}.slot-link .i{width:12px}.week{grid-template-columns:65px repeat(5,minmax(0,1fr))}
+ .period small{font-size:9px}.stats .status{margin:0}.week .week-head{min-height:36px}
+}
+@media screen and (max-width:980px){
+ .wrap{width:min(94%,800px)}.mast-inner{min-height:94px}.campus{left:64%;opacity:.68}.mark{width:42px;height:42px}
+ .mast-links{gap:14px}.mast-links button{font-size:0;gap:0;width:36px;height:40px}.mast-links button .i{width:20px;height:20px}
+ .workspace{display:block;margin:14px auto 0}
+ .mobile-nav{position:sticky;top:0;display:block;z-index:5;background:white;border-bottom:1px solid var(--rule);box-shadow:0 3px 11px #0c423907}
+ .mobile-nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+ .mobile-nav button{min-height:51px;font-size:14px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent;padding-top:3px}
+ .mobile-nav button[aria-pressed=true]{color:var(--green);border-bottom-color:var(--green)}
+ .mobile-num{font-size:11px;display:inline-block;min-width:18px;padding:1px 5px;border-radius:10px;color:var(--green);background:#e1f1e9}
+ .mobile-num.bad{color:#fff;background:var(--red)}
+ body[data-view=course] .plans,body:not([data-view=course]) .catalogue,body[data-view=exam] #weekly-plan,body[data-view=week] #exam-plan{display:none}
+ .catalogue{max-height:none;display:block;overflow:visible;position:static}
+ .course-list{overflow:visible}.course:last-child{border-radius:0 0 var(--radius) var(--radius)}
+ .day-group{top:51px}
+ .search,.selectbox{height:45px}
+ .selectbox select,.search input,.paper-row select{font-size:16px}
+ .search-row{grid-template-columns:1fr minmax(125px,29%)}
+ .pick{min-height:42px}
+ .quiet,details.info summary{min-height:36px}
+ .days button{min-height:44px}
+ .phone-only{display:block}.actions{gap:11px}
+ .stats{gap:5px 12px}
+ .mast-links a{min-height:42px}
+ .footer{padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+ .slot-link{min-height:61px}
+ .course-main{padding-right:89px}
+ .exam-event time{font-size:11px}
+}
+@media screen and (max-width:730px){
+ :root{--pad:16px;--radius:13px}.mast-inner{min-height:88px}.identity{gap:10px}.identity p{font-size:11px}
+ .identity p span{margin:0 4px}.mark{height:36px;width:36px}
+ .campus{left:72%;opacity:.36}.mast-links{gap:7px}.mast-links a{font-size:12px;padding:5px 10px;gap:3px;background:#0a4946ad}
+ .plans>.panel{padding:15px}.plans .row{gap:7px}.title{gap:7px}h2{font-size:18px}.title>.i{width:19px;height:19px}
+ .stats .status{margin:0}.stat-sep{display:none}
+ .event span,.event time,.event small,.event em{display:none}
+ .event{border-radius:5px;min-height:40px;text-align:center;align-items:center;border-left:0;border-top:3px solid var(--edge);gap:0;padding:4px 1px;justify-content:center}
+ .event strong{font-size:clamp(10px,2.7vw,13px);letter-spacing:-.025em}
+ .event.pending{border:1px dashed #d5a25e}
+ .week{grid-template-columns:47px repeat(5,minmax(0,1fr))}
+ .week .week-head,.cal .cal-head{font-size:12px;min-height:34px}
+ .slot{min-height:56px;padding:2px}.slot-link{min-height:50px;flex-direction:column;line-height:1.3;font-size:11px;gap:0;border-radius:6px}
+ .slot-link .i{width:14px}
+ .period b{font-size:12px}
+ .period small{font-size:10px;display:flex;flex-direction:column;text-align:center}
+ .period i{display:none}
+ .date-cell{padding:3px;min-height:46px;gap:2px}
+ .date-cell .num{font-size:12px;line-height:1.5;text-align:center}
+ .date-search{font-size:11px;justify-content:center;gap:0;padding:3px 0}
+ .date-search::before,.exam-event{display:none}
+ .cal .cal-mark{display:block;font-size:11px;background:var(--light);color:var(--green);font-weight:600;text-align:center;padding:3px 0;border-radius:5px;width:100%;margin:auto 0 0}
+ .cal .cal-mark.bad{background:var(--red);color:white}
+ .exam-desc{font-size:12px;margin:10px 0 12px}.agenda{font-size:13px;grid-template-columns:90px 1fr}
+ .switch button{padding:5px 9px;min-height:34px;font-size:12px}
+ .picked button{min-height:35px}
+ .toast{bottom:max(12px,env(safe-area-inset-bottom))}
+}
+@media screen and (max-width:520px){
+ .campus{display:none}.mast-inner{min-height:84px}
+ .wrap{width:calc(100% - 24px)}.mast .wrap{width:calc(100% - 32px)}
+ .cat-head{padding-bottom:13px}.actions .print-label,.mast-links a .i,.mobile-nav .i{display:none}
+ .search-row{gap:7px;margin:12px 0 10px;grid-template-columns:1fr 115px}
+ .search .i{left:9px}.search input{padding-left:30px}
+ .selectbox select{padding:0 20px 0 8px;font-size:14px}.selectbox .i{right:7px}
+ .course-main{padding-right:65px}.pick{padding:7px 9px;gap:2px}.course .pick{font-size:12px}.course-title{gap:6px}.code{font-size:16px}
+ .course h4{font-size:15px}.eng{font-size:12px}.times{font-size:12.5px}.keyline{gap:6px}
+ .course{padding-block:16px 9px}.course .tag{font-size:11px;padding:2px 5px}.pick .i{width:14px}
+ .stats{font-size:12px;gap:5px 12px}.stats b{font-size:14px}
+ .mast-links{gap:5px}.mast-links button{width:30px}
+ .actions .quiet{min-height:38px;min-width:28px}.title{gap:6px}
+ .agenda{grid-template-columns:83px 1fr;gap:6px;padding:9px}
+ .info-dialog{padding:18px}.mast-links a{padding:7px 8px;min-height:36px}
+}
+@media screen and (max-width:375px){
+ :root{--pad:12px}.mark{display:none}.plans>.panel{padding:11px}.panel .title>.i{display:none}
+ .week{grid-template-columns:37px repeat(5,minmax(0,1fr))}
+ .slot{padding:1px}.event strong{font-size:9px}.cal .cal-mark{font-size:10px}
+ .period small{font-size:9px}.switch button{padding-inline:7px}.code{font-size:15px}
+ .day-group{top:51px}.days button{font-size:12px}.tag{letter-spacing:-.02em}
+ .agenda{grid-template-columns:77px 1fr}.agenda .agenda-date{font-size:11px}
+}
+.cal-mark{display:none}
+@media print{
+ @page{size:A4 portrait;margin:12mm}
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ :root{background:white;color:black;font-size:12px}
+ .wrap{width:100%;max-width:none}.workspace,.plans{display:block;margin:0}
+ .mobile-nav,.catalogue,.mast-links,.mark,.campus,.toast,.footer,.switch,.actions,.picked,.legend,.slot-link,.date-search,.screen-only,.cal-mark,.dialog-close,dialog,.status:empty{display:none!important}
+ .mast{background:white;color:var(--deep)}.mast-inner{min-height:0;display:block;padding-bottom:7px}
+ .identity{display:block}.identity p{color:var(--sub);margin-top:1px}h1{font-size:18px}h2{font-size:17px}
+ .plans .panel{border:0;box-shadow:none;padding:8px 0;display:block}
+ .week{grid-template-columns:78px repeat(5,minmax(0,1fr))}.slot{min-height:52px}.slot,.event,.date-cell,.exam-event{padding:3px}
+ .week .week-head,.cal .cal-head{min-height:25px}.date-cell{min-height:43px}
+ .event strong,.exam-event strong{font-size:11px}
+ .stats{margin:7px 0}.print-only{display:block}
+ .agenda{break-inside:avoid;padding:6px 10px}
+ .cal,.week,.alert,.no-exam,.exam-summary,.row{break-inside:avoid}
+ .alert{padding:7px;font-size:11px}.exam-summary{margin-top:8px}
+}
+</style>
+</head>
+<body data-view="course">
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+ <symbol id="ic-list" viewBox="0 0 24 24"><path d="M4 5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2V21H6a2 2 0 0 1-2-2Zm0 13.5a2 2 0 0 1 2-2h14M9 8h7M9 12h4"/></symbol>
+ <symbol id="ic-cal" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Zm2-3v6m10-6v6M3 10h18m-13 4h.1m4 0h.1m4 0h.1m-8.3 3.5h.1m4 0h.1"/></symbol>
+ <symbol id="ic-exam" viewBox="0 0 24 24"><path d="M8 4H5v17h14V4h-3M8 3h8v4H8ZM8 12h8m-8 4h5"/></symbol>
+ <symbol id="ic-add" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+ <symbol id="ic-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+ <symbol id="ic-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+ <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+ <symbol id="ic-go" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+ <symbol id="ic-help" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.5 2.6Q12 12.3 12 14m0 3h.01"/></symbol>
+ <symbol id="ic-search" viewBox="0 0 24 24"><path d="M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Zm-2 5.5 5 5"/></symbol>
+ <symbol id="ic-grid" viewBox="0 0 24 24"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1ZM3 9h18M9 9v11m6-11v11M3 14.5h18"/></symbol>
+ <symbol id="ic-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5M7 17H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-3M7 14h10v7H7Zm10-3h1"/></symbol>
+ <symbol id="ic-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 15h10l1-15M10 10v7m4-7v7"/></symbol>
+ <symbol id="ic-alert" viewBox="0 0 24 24"><path d="M10.4 4a1.85 1.85 0 0 1 3.2 0l8.2 14.5a1.7 1.7 0 0 1-1.5 2.5H3.7a1.7 1.7 0 0 1-1.5-2.5ZM12 9v5m0 3h.01"/></symbol>
+ <symbol id="ic-clock" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2"/></symbol>
+ <symbol id="ic-tip" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v6m0-10h.01"/></symbol>
+ <symbol id="ic-swap" viewBox="0 0 24 24"><path d="M3 8h17l-5-5M21 16H4l5 5"/></symbol>
+ <symbol id="ic-undo" viewBox="0 0 24 24"><path d="M3 11h11a6 6 0 0 1 0 12m-5-18-6 6 6 6"/></symbol>
+</defs></svg>
+<header class="mast">
+ <div class="wrap mast-inner">
+  <svg class="campus" viewBox="0 0 666 116" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none">
+   <defs>
+    <pattern id="windows" width="4.5" height="8" patternUnits="userSpaceOnUse"><path stroke="#a9dcc0" stroke-width=".65" d="M1 0v8"/></pattern>
+    <pattern id="dots" width="11" height="11" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r=".68" fill="#b3edd1"/></pattern>
+    <g id="floor" stroke-width="1.1">
+     <path fill="#15594f" d="M1 0q46 6 92 0l-3.2 10q-43 7-85.6 0Z"/>
+     <path d="M2 3Q47 10 92 3l-1 4Q47 14 3 7Z" fill="url(#windows)" stroke="none"/>
+     <path d="M3 8Q47 15 91 8" stroke-width=".58"/>
+    </g>
+    <g id="tree" stroke-width="1" fill="#115147">
+     <path d="M0 39V12m0 21q-2-15-12-21M0 26q2-11 9-14M-3 27l-9-5M2 20l-3-6" fill="none"/>
+     <path d="M0 29Q-1 12-13 6Q-3 7 0 18Q1 3 5 0Q5 11 4 14Q8 6 14 6Q7 10 3 19Q10 12 18 16Q11 15 4 24Q10 19 16 23Q10 22 3 29M-1 24Q-9 12-18 16Q-10 16-3 27Q-10 20-15 25Q-8 24 0 31" fill="none"/>
+    </g>
+   </defs>
+   <path fill="url(#dots)" opacity=".35" d="M82 10h120v59H82zm370 3h122v67H452z"/>
+   <g stroke="#98d8ba" stroke-width=".9">
+    <path opacity=".39" d="M16 100q71-54 175-33T388 86t185-15t76 26M0 109Q70 57 154 83T402 99Q493 95 561 85T666 109M106 106Q229 78 295 96t221 5" />
+    <path opacity=".58" d="M80 43h58m-26 6h63m-8-23h24m317 17h21m-37 6h73m-95 8h34M276 7h16" />
+    <circle cx="426" cy="52" r="33" fill="#f6d58c" stroke="none"/>
+    <circle cx="426" cy="52" r="39" stroke="#f6d58c" opacity=".55"/>
+    <path d="M174 37q7-3 12 3 4-5 12-4m-4-10q4-2 9 2 4-4 9-3m249 2q5-3 10 3 5-6 11-4" stroke-width="1.4"/>
+    <g opacity=".91">
+     <g transform="translate(240 50) scale(0.75)">
+      <path d="M0 0Q47-5 94 0L89 13H5Z" fill="#34786a"/><path d="M5 -1v-4q42-6 84 0v4M24-6v-3h39v3"/>
+      <use href="#floor" y="0"/><use href="#floor" y="11.6"/><use href="#floor" y="23.2"/><use href="#floor" y="34.8"/><use href="#floor" y="46.4"/><use href="#floor" y="58"/><use href="#floor" y="69.6"/>
+     </g>
+     <g transform="translate(374 46) scale(0.78)">
+      <path d="M0 0Q47-5 94 0L89 13H5Z" fill="#34786a"/><path d="M5 -1v-4q42-6 84 0v4M24-6v-3h39v3"/>
+      <use href="#floor" y="0"/><use href="#floor" y="11.6"/><use href="#floor" y="23.2"/><use href="#floor" y="34.8"/><use href="#floor" y="46.4"/><use href="#floor" y="58"/><use href="#floor" y="69.6"/><use href="#floor" y="81.2"/>
+     </g>
+     <g transform="translate(202 69) scale(0.74)">
+      <path d="M0 0Q47-5 94 0L89 13H5Z" fill="#34786a"/><path d="M5 -1v-4q42-6 84 0v4M24-6v-3h39v3"/>
+      <use href="#floor" y="0"/><use href="#floor" y="11.6"/><use href="#floor" y="23.2"/><use href="#floor" y="34.8"/><use href="#floor" y="46.4"/><use href="#floor" y="58"/>
+     </g>
+     <g transform="translate(322 20) scale(1)">
+      <path d="M0 0Q47-5 94 0L89 13H5Z" fill="#34786a"/><path d="M5 -1v-4q42-6 84 0v4M24-6v-3h39v3"/>
+      <use href="#floor" y="0"/><use href="#floor" y="11.6"/><use href="#floor" y="23.2"/><use href="#floor" y="34.8"/><use href="#floor" y="46.4"/><use href="#floor" y="58"/><use href="#floor" y="69.6"/><use href="#floor" y="81.2"/><use href="#floor" y="92.8"/>
+     </g>
+     <g transform="translate(258 29) scale(0.93)">
+      <path d="M0 0Q47-5 94 0L89 13H5Z" fill="#34786a"/><path d="M5 -1v-4q42-6 84 0v4M24-6v-3h39v3"/>
+      <use href="#floor" y="0"/><use href="#floor" y="11.6"/><use href="#floor" y="23.2"/><use href="#floor" y="34.8"/><use href="#floor" y="46.4"/><use href="#floor" y="58"/><use href="#floor" y="69.6"/><use href="#floor" y="81.2"/><use href="#floor" y="92.8"/>
+     </g>
+     <g fill="#185b50">
+      <path d="M400 118v-14q67-56 147-14l6 7q-84-37-142 9v12Z"/>
+      <path d="M401 104q70-43 146-10l-6 24H406Z" fill="url(#windows)"/>
+      <path d="M377 116Q416 68 461 93Q491 111 555 104v6q-65 6-96-11t-78 20"/>
+      <path d="M83 117q85-54 164-14l-3 4Q170 76 89 119Zm44 0V99m13-4v22m13-25v25m12-26v26m13-26v26m13-25v25m13-23v23m12-20v20"/>
+     </g>
+     <use href="#tree" transform="translate(204 60) scale(1.53)"/><use href="#tree" transform="translate(231 85) scale(.98)"/>
+     <use href="#tree" transform="translate(553 69) scale(1.42)"/><use href="#tree" transform="translate(584 88) scale(.9)"/>
+     <path d="M37 113q9-10 19-4q12-20 29-5q17-11 27 4q15-9 22 9M530 116q4-14 20-8q9-12 24-4q15-16 26 1q15-8 23 5q12-5 19 5" fill="#1c604f"/>
+    </g>
+   </g>
+  </svg>
+  <div class="identity">
+   <svg class="mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+    <rect x="3" y="8" width="40" height="36" rx="9" fill="#bdebd7"/>
+    <path d="M3 19h40M14 4v8M32 4v8" stroke="#083f3b" stroke-width="3.3" stroke-linecap="round"/>
+    <path d="M14 4v8M32 4v8" stroke="white" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="m14 30 6 6 12-12" stroke="#073f3b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="39" cy="38" r="7" fill="#ffda88" stroke="#083f3b" stroke-width="2.4"/>
+   </svg>
+   <div><h1>NTU EEE 选课助手</h1><p>MSc ET / ICME<span>·</span>2026/27 学年 第二学期</p></div>
+  </div>
+  <div class="mast-links">
+   <button data-help aria-label="使用说明"><svg aria-hidden="true" class="i"><use href="#ic-help"/></svg>使用说明</button>
+   <a href="https://wish.wis.ntu.edu.sg/pls/webexe/pgr$subrs_web.examTimetable" title="NTU 官方课表，需登录" target="_blank" rel="noopener noreferrer">GSLink <svg aria-hidden="true" class="i"><use href="#ic-go"/></svg></a>
+  </div>
+ </div>
+</header>
+<nav class="mobile-nav" aria-label="选课导航">
+ <div class="wrap">
+  <button data-view="course" aria-pressed="true" aria-controls="catalogue"><svg aria-hidden="true" class="i"><use href="#ic-list"/></svg>课程库</button>
+  <button data-view="week" aria-pressed="false" aria-controls="weekly-plan"><svg aria-hidden="true" class="i"><use href="#ic-grid"/></svg>周课表 <span id="nav-week" class="mobile-num">0</span></button>
+  <button data-view="exam" aria-pressed="false" aria-controls="exam-plan"><svg aria-hidden="true" class="i"><use href="#ic-cal"/></svg>考试日历 <span id="nav-exam" class="mobile-num">0</span></button>
+ </div>
+</nav>
+<noscript>请启用浏览器的 JavaScript 来选择课程和查看考试安排。</noscript>
+<main class="wrap workspace">
+ <section id="catalogue" class="panel catalogue" aria-labelledby="cat-title">
+  <div class="cat-head">
+   <div class="row">
+    <div class="title"><svg aria-hidden="true" class="i"><use href="#ic-list"/></svg><h2 id="cat-title">课程库</h2><span class="counter" id="result-count" aria-live="polite"></span></div>
+    <button id="only-picked" aria-pressed="false">仅看已选</button>
+   </div>
+   <div class="search-row">
+    <label class="search"><svg aria-hidden="true" class="i"><use href="#ic-search"/></svg><input id="search" autocomplete="off" type="search" aria-label="搜索课程代码、中英文课名或教师" placeholder="搜索课程、代码或教师"></label>
+    <label class="selectbox">
+     <select id="category-filter" aria-label="按课程类别筛选">
+      <option value="all">全部类别</option><option value="SE">专业选修 SE</option>
+      <option value="GE">普通选修 GE</option><option value="待确认">分类待确认</option>
+     </select><svg aria-hidden="true" class="i"><use href="#ic-down"/></svg>
+    </label>
+   </div>
+   <div class="days" role="group" aria-label="按上课星期筛选" id="day-filter">
+    <button data-day="all" aria-pressed="true">全部<small></small></button>
+    <button data-day="1" aria-pressed="false">周一<small></small></button>
+    <button data-day="2" aria-pressed="false">周二<small></small></button>
+    <button data-day="3" aria-pressed="false">周三<small></small></button>
+    <button data-day="4" aria-pressed="false">周四<small></small></button>
+    <button data-day="5" aria-pressed="false">周五<small></small></button>
+    <button data-day="0" aria-pressed="false">待定<small></small></button>
+   </div>
+   <div id="filter-status"></div>
+  </div>
+  <div id="course-list" class="course-list" role="region" aria-label="可规划的班组" tabindex="0"></div>
+ </section>
+ <div class="plans">
+  <section id="weekly-plan" class="panel" aria-labelledby="week-title">
+   <div class="row">
+    <div class="title"><svg aria-hidden="true" class="i"><use href="#ic-grid"/></svg><h2 id="week-title">我的周课表</h2></div>
+    <div class="actions">
+     <button id="clear" class="quiet" disabled><svg aria-hidden="true" class="i"><use href="#ic-trash"/></svg>清空</button>
+     <button id="print" class="quiet" aria-label="打印或保存为 PDF"><svg aria-hidden="true" class="i"><use href="#ic-print"/></svg>打印<span class="print-label"> / 保存 PDF</span></button>
+    </div>
+   </div>
+   <div class="stats" id="stats" aria-live="polite"></div>
+   <div id="picked" class="picked" aria-label="点击移除已选课程"></div>
+   <div id="week" class="week" aria-label="周课表"></div>
+   <div id="week-notes" class="warnings"></div>
+   <div class="legend screen-only" id="week-hint"></div>
+   <div class="phone-only" id="week-list"></div>
+  </section>
+  <section id="exam-plan" class="panel" aria-labelledby="exam-title">
+   <div class="row">
+    <div class="title"><svg aria-hidden="true" class="i"><use href="#ic-cal"/></svg><h2 id="exam-title">考试日历</h2></div>
+    <div class="switch" id="months" role="group" aria-label="考试日历范围"></div>
+   </div>
+   <p class="exam-desc" id="exam-desc"></p>
+   <div id="calendar" class="cal" aria-label="考试日期"></div>
+   <div id="exam-notes" class="warnings"></div>
+   <div id="exam-detail"></div>
+   <div class="legend screen-only" id="exam-hint"></div>
+  </section>
+ </div>
+</main>
+<footer class="wrap footer">
+ <p>学生自制 · 新加坡时间（SGT） · 排课以 NTU 最新通知为准</p>
+ <button class="quiet" data-help>课程分类与数据说明</button>
+ <a href="https://www.ntu.edu.sg/eee/eee-students/graduate/prospective-students/detail/master-of-science-in-integrated-circuits-and-microelectronics" target="_blank" rel="noopener noreferrer">ICME 官方课程目录 <svg aria-hidden="true" class="i"><use href="#ic-go"/></svg></a>
+</footer>
+<dialog id="help" class="info-dialog" aria-labelledby="help-title">
+ <div class="row"><h2 id="help-title">使用说明</h2><button class="dialog-close" data-close aria-label="关闭说明"><svg aria-hidden="true" class="i"><use href="#ic-close"/></svg></button></div>
+ <h3>选课与保存</h3>
+ <p>可以直接搜索，或点周课表里的时段找课。EE6483 的 A、B 组只能选一个。点击已选课程可查看详情和移除课程。计划仅保存在本机浏览器，正式注册需登录 GSLink。</p>
+ <h3>怎么看考试冲突</h3>
+ <p>未选课时，日历显示各日期安排考试的课程数。选课后，日历只显示你的考试。红色表示时间重叠，同日不同时段的考试会分开列出。所有时间均为新加坡时间。</p>
+ <h3>ICME 课程类别</h3>
+ <p>专业选修（SE）在整个项目的 6 门中至少修 4 门（12 AU）。本学期有 5 门列入课表。普通选修（GE）的要求取决于培养方案。课程库每门计 3 AU，统计只包括本学期的选择。</p>
+ <p>EE6310、EE6321 和 EE6322 的类别待学院确认。EE6304、EE6305 在课程目录中属于特别学期 GE，请核实当前学期的认定方式。</p>
+ <h3>资料与适用范围</h3>
+ <p>课程与考试依据 2026/27 第二学期 GSLink 的 ICME（319）课表和学院 ET / ICME 课表整理。精确下课时间采用 GSLink。EE6310 的星期标注有出入，请向学院核实。中文译名供参考。课程和容量不会实时更新。</p>
+ <p>往年试卷按学校资料库的文件名生成链接，需要 NTU 账号。部分课程可能没有归档。</p>
+ <p>交互设计参考<a href="https://ntueee.frozendustx.workers.dev" target="_blank" rel="noopener noreferrer">上学期的选课助手 ↗</a>。</p>
+</dialog>
+<dialog id="preview" class="info-dialog" aria-labelledby="preview-title"></dialog>
+<div class="toast" hidden id="toast" role="status"></div>
+<div class="sr" aria-live="polite" id="notice"></div>
+<script>
+'use strict';
+const courses = [
+  {
+    "code": "EE6008",
+    "name": "Collaborative Research & Development Project",
+    "teacher": "Assoc Prof Chen Tupei",
+    "day": 3,
+    "start": "09:30",
+    "end": "12:20",
+    "venue": "",
+    "examDate": "",
+    "examStart": "",
+    "examEnd": "",
+    "group": "A",
+    "capacity": 0,
+    "remarks": "Pass/Fail；无正式考试",
+    "warning": "",
+    "examNote": "无正式考试",
+    "nameZh": "协同研发项目",
+    "category": "GE"
+  },
+  {
+    "code": "EE6009",
+    "name": "Graduate Professional Internship",
+    "teacher": "Asst Prof Abdulkadir C. Yucel",
+    "day": 0,
+    "start": "",
+    "end": "",
+    "venue": "",
+    "examDate": "",
+    "examStart": "",
+    "examEnd": "",
+    "group": "A",
+    "capacity": 0,
+    "remarks": "Pass/Fail；无正式考试",
+    "warning": "GSLink 未列上课时间。实习安排和选课资格请咨询学院。",
+    "examNote": "无正式考试",
+    "nameZh": "研究生专业实习",
+    "category": "GE"
+  },
+  {
+    "code": "EE6010",
+    "name": "Project Management & Technopreneurship",
+    "teacher": "Assoc Prof Mohammed Yakoob Siyal",
+    "day": 1,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LKC-LT",
+    "examDate": "2027-05-03",
+    "examStart": "13:00",
+    "examEnd": "15:00",
+    "group": "A",
+    "capacity": 342,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "项目管理与科技创业",
+    "category": "GE"
+  },
+  {
+    "code": "EE6102",
+    "name": "Cyber Security & Blockchain Technology",
+    "teacher": "Assoc Prof Mohammed Yakoob Siyal",
+    "day": 5,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT27",
+    "examDate": "2027-04-23",
+    "examStart": "14:30",
+    "examEnd": "17:30",
+    "group": "A",
+    "capacity": 360,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "网络安全与区块链技术",
+    "category": "GE"
+  },
+  {
+    "code": "EE6128",
+    "name": "RF Circuits for Wireless Communications",
+    "teacher": "Assoc Prof Tan Eng Leong",
+    "day": 3,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT29",
+    "examDate": "2027-04-26",
+    "examStart": "17:00",
+    "examEnd": "20:00",
+    "group": "A",
+    "capacity": 135,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "无线通信射频电路",
+    "category": "GE"
+  },
+  {
+    "code": "EE6285",
+    "name": "Computational Intelligence",
+    "teacher": "Prof Su Rong",
+    "day": 4,
+    "start": "13:30",
+    "end": "16:20",
+    "venue": "LT26",
+    "examDate": "2027-04-29",
+    "examStart": "13:00",
+    "examEnd": "15:00",
+    "group": "A",
+    "capacity": 180,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "计算智能",
+    "category": "GE"
+  },
+  {
+    "code": "EE6301",
+    "name": "Smart Biosensors & Systems for Healthcare",
+    "teacher": "Assoc Prof Yu-Cheng, Chen",
+    "day": 3,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT2A",
+    "examDate": "2027-04-29",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 360,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "医疗健康智能生物传感器与系统",
+    "category": "GE"
+  },
+  {
+    "code": "EE6303",
+    "name": "Electromagnetic Compatibility Design",
+    "teacher": "Assoc Prof See Kye Yak",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT23",
+    "examDate": "2027-05-06",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 180,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "电磁兼容设计",
+    "category": "GE"
+  },
+  {
+    "code": "EE6304",
+    "name": "Digital IC Frontend Design",
+    "teacher": "Assoc Prof Gwee Bah Hwee",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "IC DESIGN LAB",
+    "examDate": "",
+    "examStart": "",
+    "examEnd": "",
+    "group": "A",
+    "capacity": 36,
+    "remarks": "无正式考试",
+    "warning": "",
+    "examNote": "无正式考试",
+    "nameZh": "数字集成电路前端设计",
+    "category": "GE"
+  },
+  {
+    "code": "EE6305",
+    "name": "Digital IC Backend Design",
+    "teacher": "Assoc Prof Gwee Bah Hwee",
+    "day": 5,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "IC DESIGN LAB",
+    "examDate": "",
+    "examStart": "",
+    "examEnd": "",
+    "group": "A",
+    "capacity": 36,
+    "remarks": "无正式考试",
+    "warning": "",
+    "examNote": "无正式考试",
+    "nameZh": "数字集成电路后端设计",
+    "category": "GE"
+  },
+  {
+    "code": "EE6306",
+    "name": "Digital Integrated Circuit Design",
+    "teacher": "Assoc Prof Goh Wang Ling",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT22",
+    "examDate": "2027-05-06",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 216,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "数字集成电路设计",
+    "category": "SE"
+  },
+  {
+    "code": "EE6307",
+    "name": "Analog Integrated Circuit Design",
+    "teacher": "Prof Chang, Joseph Sylvester",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT24",
+    "examDate": "2027-05-06",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 180,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "模拟集成电路设计",
+    "category": "SE"
+  },
+  {
+    "code": "EE6309",
+    "name": "VLSI Systems",
+    "teacher": "Assoc Prof Kim Tae Hyoung",
+    "day": 5,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT25",
+    "examDate": "2027-05-04",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 225,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "超大规模集成电路系统",
+    "category": "SE"
+  },
+  {
+    "code": "EE6310",
+    "name": "FPGA Prototyping",
+    "teacher": "Dr Wang Yi",
+    "day": 5,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "按周变化",
+    "examDate": "2027-04-29",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 81,
+    "remarks": "第1、5、7、8、11周 LT18；第3周 LKC-LT；第2、4、6、9、10、12、13周 CE II Lab",
+    "warning": "GSLink 标注周五，但开课日 1 月 14 日为周四。学院课表在周四和周五晚间均列有本课。请向学院核实。",
+    "examNote": "",
+    "nameZh": "FPGA 原型设计",
+    "category": "待确认"
+  },
+  {
+    "code": "EE6313",
+    "name": "Mass Production & Integration of Nanomaterials",
+    "teacher": "Asst Prof Roland Tay Yingjie",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT18",
+    "examDate": "2027-05-06",
+    "examStart": "13:00",
+    "examEnd": "15:00",
+    "group": "A",
+    "capacity": 30,
+    "remarks": "第1–7周讲课；第8–13周 NEL1 Lab",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "纳米材料的规模化生产与集成",
+    "category": "GE"
+  },
+  {
+    "code": "EE6314",
+    "name": "Nanotechnology for Energy Storage & Harvesting",
+    "teacher": "Assoc Prof Lee Seok Woo",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT18",
+    "examDate": "2027-04-29",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 30,
+    "remarks": "第1–8、12、13周讲课；第9–11周 NEL1 Lab",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "用于储能与能量采集的纳米技术",
+    "category": "GE"
+  },
+  {
+    "code": "EE6321",
+    "name": "IC Verification (Theory)",
+    "teacher": "Dr Zhang Xin",
+    "day": 1,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LHS-LT",
+    "examDate": "2027-05-05",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 36,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "集成电路验证（理论）",
+    "category": "待确认"
+  },
+  {
+    "code": "EE6322",
+    "name": "IC Verification (Lab)",
+    "teacher": "Dr Zhang Xin",
+    "day": 3,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "IC Design Lab",
+    "examDate": "",
+    "examStart": "",
+    "examEnd": "",
+    "group": "A",
+    "capacity": 36,
+    "remarks": "无正式考试",
+    "warning": "",
+    "examNote": "无正式考试",
+    "nameZh": "集成电路验证（实验）",
+    "category": "待确认"
+  },
+  {
+    "code": "EE6342",
+    "name": "RF Integrated Circuit Design for Smart System",
+    "teacher": "Dr Loo Xi Sung",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT29",
+    "examDate": "2027-04-30",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 90,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "智能系统射频集成电路设计",
+    "category": "GE"
+  },
+  {
+    "code": "EE6406",
+    "name": "Analytic & Ensemble Machine Learning",
+    "teacher": "Assoc Prof Lin Zhiping",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT25",
+    "examDate": "2027-04-29",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 261,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "解析与集成机器学习",
+    "category": "GE"
+  },
+  {
+    "code": "EE6407",
+    "name": "Genetic Algorithms & Machine Learning",
+    "teacher": "Assoc Prof Mao Kezhi",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT1",
+    "examDate": "2027-05-05",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 351,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "遗传算法与机器学习",
+    "category": "GE"
+  },
+  {
+    "code": "EE6483",
+    "name": "Artificial Intelligence & Data Mining",
+    "teacher": "Assoc Prof Wen Bihan",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LKC-LT",
+    "examDate": "2027-04-23",
+    "examStart": "14:30",
+    "examEnd": "16:30",
+    "group": "A",
+    "capacity": 360,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "人工智能与数据挖掘",
+    "category": "GE"
+  },
+  {
+    "code": "EE6483",
+    "name": "Artificial Intelligence & Data Mining",
+    "teacher": "Assoc Prof Wen Bihan",
+    "day": 4,
+    "start": "09:30",
+    "end": "12:20",
+    "venue": "LT19A",
+    "examDate": "2027-04-23",
+    "examStart": "14:30",
+    "examEnd": "16:30",
+    "group": "B",
+    "capacity": 360,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "人工智能与数据挖掘",
+    "category": "GE"
+  },
+  {
+    "code": "EE6497",
+    "name": "Pattern Recognition & Deep Learning",
+    "teacher": "Prof Tay Wee Peng",
+    "day": 2,
+    "start": "09:30",
+    "end": "12:20",
+    "venue": "LT27",
+    "examDate": "2027-04-30",
+    "examStart": "09:00",
+    "examEnd": "11:00",
+    "group": "A",
+    "capacity": 135,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "模式识别与深度学习",
+    "category": "GE"
+  },
+  {
+    "code": "EE6516",
+    "name": "Advanced AI Applications in Smart Power & Energy Systems",
+    "teacher": "Assoc Prof Xu Yan",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT22",
+    "examDate": "2027-05-03",
+    "examStart": "17:00",
+    "examEnd": "20:00",
+    "group": "A",
+    "capacity": 180,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "人工智能在智能电力与能源系统中的高级应用",
+    "category": "GE"
+  },
+  {
+    "code": "EE6601",
+    "name": "Advanced Wafer Processing",
+    "teacher": "Prof Tay Beng Kang",
+    "day": 1,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT27",
+    "examDate": "2027-05-05",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 263,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "先进晶圆工艺",
+    "category": "SE"
+  },
+  {
+    "code": "EE6604",
+    "name": "Advanced Topics in Semiconductor Devices",
+    "teacher": "Prof Zhang Qing",
+    "day": 5,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT24",
+    "examDate": "2027-05-03",
+    "examStart": "17:00",
+    "examEnd": "20:00",
+    "group": "A",
+    "capacity": 225,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "半导体器件高级专题",
+    "category": "SE"
+  },
+  {
+    "code": "EE6618",
+    "name": "Quantum Information & Engineering",
+    "teacher": "Prof Kwek Leong Chuan",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT28",
+    "examDate": "2027-04-30",
+    "examStart": "09:00",
+    "examEnd": "12:00",
+    "group": "A",
+    "capacity": 126,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "量子信息与工程",
+    "category": "GE"
+  },
+  {
+    "code": "EE7207",
+    "name": "Neural Networks & Deep Learning",
+    "teacher": "Assoc Prof Mao Kezhi",
+    "day": 4,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT26",
+    "examDate": "2027-04-27",
+    "examStart": "17:00",
+    "examEnd": "20:00",
+    "group": "A",
+    "capacity": 360,
+    "remarks": "",
+    "warning": "本课见于 GSLink，学院课表未列出，请确认选课资格。",
+    "examNote": "",
+    "nameZh": "神经网络与深度学习",
+    "category": "GE"
+  },
+  {
+    "code": "EE7602",
+    "name": "Integrated Circuit Technology",
+    "teacher": "Assoc Prof Chen Tupei",
+    "day": 3,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT23",
+    "examDate": "2027-05-03",
+    "examStart": "17:00",
+    "examEnd": "20:00",
+    "group": "A",
+    "capacity": 225,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "集成电路工艺",
+    "category": "GE"
+  },
+  {
+    "code": "EE7603",
+    "name": "Semiconductor Physics & Applications",
+    "teacher": "Asst Prof Song Peng",
+    "day": 2,
+    "start": "18:30",
+    "end": "21:20",
+    "venue": "LT27",
+    "examDate": "2027-05-06",
+    "examStart": "13:00",
+    "examEnd": "16:00",
+    "group": "A",
+    "capacity": 90,
+    "remarks": "",
+    "warning": "",
+    "examNote": "",
+    "nameZh": "半导体物理与应用",
+    "category": "GE"
+  }
+];
+
+const $ = id => document.getElementById(id);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const icon = id => `<svg class="i" aria-hidden="true"><use href="#ic-${id}"/></svg>`;
+const esc = val => String(val ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const days = ['时间待定','周一','周二','周三','周四','周五'];
+const enDays = ['','MON','TUE','WED','THU','FRI'];
+const periods = [['上午','09:30','12:20'],['下午','13:30','16:20'],['晚间','18:30','21:20']];
+const cat = {SE:'专业选修 SE', GE:'普通选修 GE', 待确认:'分类待确认'};
+const key = c => c.code + '::' + c.group;
+const byKey = new Map(courses.map(c => [key(c),c]));
+const label = c => c.code + (c.code === 'EE6483' ? ' ' + c.group + '组' : '');
+const time = c => c.start && c.end ? c.start+'–'+c.end : '时间待定';
+const examTime = c => c.examStart && c.examEnd ? c.examStart+'–'+c.examEnd : '时间待核实';
+const count = list => new Set(list.map(c=>c.code)).size;
+const date = s => new Date(s + 'T00:00:00Z');
+const iso = dt => dt.toISOString().slice(0,10);
+const dayMs = 86400000;
+const mondayIndex = dt => (dt.getUTCDay()+6)%7;
+const dateLabel = s => {
+ const t = date(s);
+ return `${t.getUTCMonth()+1}月${t.getUTCDate()}日 周${'日一二三四五六'[t.getUTCDay()]}`;
+};
+
+const compareExam = (a,b) => a.examDate.localeCompare(b.examDate) || a.examStart.localeCompare(b.examStart) || a.code.localeCompare(b.code);
+const compareClass = (a,b) => (a.day||8)-(b.day||8) || a.start.localeCompare(b.start) || a.code.localeCompare(b.code);
+const allExams = courses.filter(c=>c.examDate).sort(compareExam);
+const examMonths = [...new Set(allExams.map(c=>c.examDate.slice(0,7)))];
+const firstExam = allExams[0].examDate;
+const lastExam = allExams[allExams.length-1].examDate;
+const dayButtons = all('#day-filter button');
+const phone = matchMedia('(max-width: 980px)');
+const storeKey = 'ntu-eee-planner/2026-27/sem2/v2';
+const selection = new Map();
+let day = 'all', onlyPicked = false, slot = '', examFilter = '', month = 'period', paperTerm = '2';
+let printing = false, undo = null, timer;
+let writable = true;
+// A course can occur in only one class group, including after a refresh.
+try {
+ const saved = JSON.parse(localStorage.getItem(storeKey) || '[]');
+ if (Array.isArray(saved)) for (const id of saved) {
+  const c=byKey.get(id);
+  if(c) selection.set(c.code,c);
+ }
+} catch { writable = false; }
+const picked = () => Array.from(selection.values());
+const has = c => selection.get(c.code)===c;
+const tone = c => 't'+(picked().indexOf(c)%6);
+function persist(){
+ try {
+  if(selection.size) localStorage.setItem(storeKey,JSON.stringify(picked().map(key)));
+  else localStorage.removeItem(storeKey);
+  writable = true;
+ } catch { writable = false; }
+}
+function overlaps(s1,e1,s2,e2) {
+ // GSLink values are zero-padded 24-hour local times.
+ return !!(s1 && e1 && s2 && e2 && s1<e2 && s2<e1);
+}
+function meetingConflict(a,b){
+ return !!a.day && a.day===b.day && overlaps(a.start,a.end,b.start,b.end);
+}
+function examConflict(a,b){
+ return !!a.examDate && a.examDate===b.examDate && overlaps(a.examStart,a.examEnd,b.examStart,b.examEnd);
+}
+function possibleThursday(c){
+ return c.day===4 && overlaps(c.start,c.end,'18:30','21:20');
+}
+function audit(list){
+ const result={classSet:new Set(),examSet:new Set(),classes:[],exams:[],pending:[]};
+ list.forEach((a,i)=>{
+  if(!a.day || !a.start || !a.end) result.pending.push(a.code+' 未公布上课时间，无法检查上课冲突。');
+  if(a.code==='EE6310'){
+   const possible=list.filter(possibleThursday).map(label).join('、');
+   result.pending.push('EE6310 按 GSLink 排在周五，学院课表中周四晚也有标注。'+(possible?'若周四上课，可能与 '+possible+' 冲突。':'请向学院核实。'));
+  }
+  for(const b of list.slice(i+1)){
+   if(meetingConflict(a,b)){
+    result.classSet.add(a);result.classSet.add(b);
+    result.classes.push(`${label(a)} 与 ${label(b)} · ${days[a.day]} ${time(a)}`);
+   }
+   if(examConflict(a,b)){
+    result.examSet.add(a);result.examSet.add(b);
+    result.exams.push(`${dateLabel(a.examDate)} · ${label(a)} ${examTime(a)} 与 ${label(b)} ${examTime(b)}`);
+   }
+  }
+ });
+ return result;
+}
+function showToast(msg,previous){
+ clearTimeout(timer);
+ undo = previous;
+ $('toast').innerHTML=`<span>${esc(msg)}</span>${previous?'<button data-undo>撤销</button>':''}`;
+ $('toast').hidden=false;
+ timer=setTimeout(()=>{$('toast').hidden=true;undo=null},previous?6000:2300);
+}
+function change(c){
+ const previous = picked();
+ const old=selection.get(c.code);
+ if(has(c)) selection.delete(c.code);
+ else selection.set(c.code,c);
+ persist();
+ render();
+ const state = audit(picked());
+ const warning = state.examSet.has(c) ? ' · 考试冲突' : state.classSet.has(c) ? ' · 上课冲突' : '';
+ const message = (old===c?'已移除 ':old?'已换至 ':'已加入 ')+label(c)+warning;
+ $('notice').textContent=message;
+ if(old||phone.matches||warning) showToast(message,old?previous:null);
+ else {$('toast').hidden=true;undo=null;}
+}
+function tag(c){
+ const cls=c.category==='SE'?'se':c.category==='GE'?'ge':'check';
+ return `<span class="tag ${cls}">${cat[c.category]}</span>`;
+}
+function action(c,detail=false){
+ const on=has(c),swapping=!on && selection.has(c.code);
+ const title=on?(detail?'移除课程':'已加入'):swapping?'换至'+c.group+'组':detail?'加入课表':'加入';
+ const desc=(on?'移除 ':swapping?'切换至 ':'加入 ')+label(c)+' '+c.nameZh;
+ return `<button class="pick" aria-pressed="${on}" data-key="${key(c)}" aria-label="${esc(desc)}" title="${esc(desc)}">${icon(on?(detail?'close':'tick'):swapping?'swap':'add')}${title}</button>`;
+}
+function paperUrl(c){
+ const term='2025-2026 Semester '+paperTerm;
+ return 'https://entuedu.sharepoint.com/sites/lib-repository/exam-question-papers/Shared%20Documents/Graduates/'+encodeURIComponent(term)+'/'+encodeURIComponent(c.code+' '+term+'.pdf');
+}
+function more(c){
+ const notes = c.remarks.replace('；无正式考试','').replace('无正式考试','');
+ const venue = c.venue || '未公布';
+ return `<div class="extra">
+   <p>课程协调人　${esc(c.teacher)}</p>
+   <p>地点　${esc(venue)}　·　容量　${c.capacity||'未列名额'}${c.capacity?' 人':''}　·　3 AU</p>
+   ${notes?'<p>'+esc(notes)+'</p>':''}
+   ${c.warning?'<p>'+esc(c.warning)+'</p>':''}
+   <div class="paper-row">
+    <select data-paper-term aria-label="往年试卷学期">
+      <option value="2" ${paperTerm==='2'?'selected':''}>2025/26 第二学期</option>
+      <option value="1" ${paperTerm==='1'?'selected':''}>2025/26 第一学期</option>
+    </select>
+    <a data-paper="${key(c)}" target="_blank" rel="noopener noreferrer" href="${paperUrl(c)}">往年试卷 ${icon('go')}</a>
+   </div>
+   <p class="subtle">需 NTU 登录，部分学期可能没有试卷。</p>
+  </div>`;
+}
+
+function timing(c){
+ const others=picked().filter(s=>s.code!==c.code);
+ const badClass=others.some(s=>meetingConflict(c,s));
+ const badExam=others.some(s=>examConflict(c,s));
+ const title=(classTime)=>classTime?'上课':'考试';
+ function pair(kind,conflict,info){
+  return `<div class="keyline ${conflict?'clash':''}"><span class="key ${kind?'':'exam'}">${icon(kind?'clock':'exam')}${title(kind)}</span>${info}${conflict?'<span class="tag bad">'+title(kind)+'冲突</span>':''}</div>`;
+ }
+ const cls=c.day?`<time>${days[c.day]} ${time(c)}</time>${c.venue?'<span class="venue">'+esc(c.venue)+'</span>':''}`:'时间待定';
+ const exam=c.examDate?`<time>${dateLabel(c.examDate)}</time><time>${examTime(c)}</time>`:esc(c.examNote||'考试时间待核实');
+ return `<div class="times">${pair(true,badClass,cls)}${pair(false,badExam,exam)}</div>`;
+}
+function preview(c){
+ const el=$('preview');
+ el.innerHTML=`<div class="row"><div class="course-title"><span class="code">${label(c)}</span>${tag(c)}</div>
+ <button class="dialog-close" data-close aria-label="关闭课程详情">${icon('close')}</button></div>
+ <h2 id="preview-title">${esc(c.nameZh)}</h2><p class="eng" lang="en">${esc(c.name)}</p>
+ ${timing(c)}${more(c)}${action(c,true)}`;
+ el.showModal();
+}
+function matchesDay(c,d){
+ return d==='all'||c.day===Number(d)||(d==='4'&&c.code==='EE6310');
+}
+function inSlot(c,d,start){
+ return c.day===d && c.start===start;
+}
+
+function card(c,expanded){
+ const uncertain=c.code==='EE6310'?'周四晚也有标注，请核实。':c.code==='EE7207'?'选课资格请向学院核实。':'';
+ return `<article class="course ${has(c)?'active':''}">
+   <div class="course-main">
+    <div class="course-title"><span class="code">${c.code}</span>${tag(c)}${c.code==='EE6483'?'<span class="group">'+c.group+' 组</span>':''}</div>
+    <h4>${esc(c.nameZh)}</h4>
+   </div>
+   <p class="eng" lang="en">${esc(c.name)}</p>
+   ${action(c)}${timing(c)}
+   ${uncertain?'<p class="warning">'+icon('alert')+uncertain+'</p>':''}
+   <details class="info" data-info="${key(c)}" ${expanded?'open':''}>
+     <summary>详情与试卷 ${icon('down')}</summary>${more(c)}
+   </details>
+  </article>`;
+}
+function renderCourses(reset=false){
+ const list=$('course-list'),q=$('search').value.trim().toLowerCase(), category=$('category-filter').value;
+ const expanded = new Set(all('details.info[open]').map(el=>el.dataset.info));
+ const lastScroll=reset?0:list.scrollTop;
+ const prior = document.activeElement;
+ const focusKey=list.contains(prior) && prior.dataset.key;
+ const base=courses.filter(c=>(!onlyPicked||has(c)) && (category==='all'||c.category===category)
+  && (!examFilter||c.examDate===examFilter)
+  && [c.code,c.name,c.nameZh,c.teacher,c.remarks,c.venue,label(c)].some(v=>v.toLowerCase().includes(q)));
+ dayButtons.forEach(button=>{
+  const d=button.dataset.day;
+  button.setAttribute('aria-pressed',String(d===day));
+  button.querySelector('small').textContent=count(base.filter(c=>matchesDay(c,d)));
+ });
+ $('only-picked').setAttribute('aria-pressed',String(onlyPicked));
+ const visible=base.filter(c=>matchesDay(c,day)&&(!slot||c.start===slot)).sort(compareClass);
+ const n=count(visible);
+ $('result-count').textContent=`${n} 门`;
+ const cause=examFilter?dateLabel(examFilter)+' 考试':slot?days[+day]+' '+slot+' 上课':onlyPicked?'仅看已选':'筛选结果';
+ $('filter-status').innerHTML=(q||category!=='all'||day!=='all'||onlyPicked||examFilter)?
+  `<span>${cause} · ${visible.length} 个班组</span><button class="link-btn" data-reset>重置筛选</button>`:'';
+ const chunks=[];
+ for(const d of [1,2,3,4,5,0]){
+  const group=visible.filter(c=>c.day===d);
+  if(!group.length)continue;
+  const possible=day==='4'&&d===5;
+  chunks.push(`<h3 class="day-group"><strong>${possible?'周四晚待核实':days[d]}</strong>
+    <span>${possible?'':enDays[d]}</span><small>${group.length} 个班组</small></h3>`);
+  for(const c of group)chunks.push(card(c,expanded.has(key(c))));
+ }
+ list.innerHTML=chunks.join('')||`<div class="empty">${onlyPicked&&!selection.size?'还没有已选课程':'没有符合条件的课程'}<button class="link-btn" data-reset>查看全部课程</button></div>`;
+ if(focusKey) list.querySelector(`button[data-key="${focusKey}"]`)?.focus({preventScroll:true});
+ list.scrollTop=lastScroll;
+}
+function alertBox(heading,lines,danger=true){
+ if(!lines.length)return '';
+ return `<div class="alert ${danger?'danger':''}">${icon('alert')}<div>
+ <b>${esc(heading)}</b>${lines.map(t=>'<p>'+esc(t)+'</p>').join('')}</div></div>`;
+}
+function eventButton(c,bad,exam=false){
+ const caption=bad?(exam?'考试冲突':'上课冲突'):'';
+ const msg=exam?dateLabel(c.examDate)+' '+examTime(c):days[c.day]+' '+time(c)+' '+c.venue;
+ const full=[label(c),c.nameZh,msg,caption].join(' ');
+ return `<button data-preview="${key(c)}" class="${exam?'exam-event':'event'} ${tone(c)} ${bad?'conflict':''}"
+  aria-label="${esc(full)}" title="${esc(full)}">
+  <strong>${label(c)}</strong>
+  ${exam?'':'<span>'+esc(c.nameZh)+'</span>'}
+  <time>${exam?examTime(c):time(c)}</time>
+  ${!exam && c.venue?'<small>'+esc(c.venue)+'</small>':''}
+  ${bad?'<em>'+caption+'</em>':''}
+ </button>`;
+}
+function agenda(list,checks,exam){
+ const set=exam?checks.examSet:checks.classSet;
+ if(!list.length)return '';
+ return `<div class="exam-summary">
+  ${list.map(c=>`<button class="agenda ${tone(c)} ${set.has(c)?'conflict':''}" data-preview="${key(c)}">
+   <span><span class="agenda-date">${exam?dateLabel(c.examDate):days[c.day]}</span><br><time>${exam?examTime(c):time(c)}</time></span>
+   <span><strong>${label(c)} ${set.has(c)?' · 时间冲突':''}</strong><br>${esc(c.nameZh)}${!exam&&c.venue?' · '+esc(c.venue):''}</span>
+  </button>`).join('')}
+ </div>`;
+}
+function renderStats(list,checks){
+ const num=checks.classes.length+checks.exams.length;
+ const countType=t=>list.filter(c=>c.category===t).length;
+ const pending=checks.pending.length;
+ const status=num?`${num} 处冲突`:pending?`${pending} 项待核实`:list.length?'未发现时间冲突':'';
+ $('stats').innerHTML=`<span><b class="total">${list.length}</b> 门已选</span><span><b>${list.length*3}</b> AU</span>
+  <i class="stat-sep"></i><span>专业选修 <b>${countType('SE')}</b></span><span>普通选修 <b>${countType('GE')}</b></span>
+  ${countType('待确认')?'<span>待分类 '+countType('待确认')+'</span>':''}
+  ${status?`<span class="status ${num?'bad':pending?'pending':''}">${icon(num||pending?'alert':'tick')}${status}</span>`:''}`;
+ $('picked').innerHTML=list.map(c=>`<button data-remove="${key(c)}" class="${tone(c)} ${checks.classSet.has(c)||checks.examSet.has(c)?'conflict':''}" aria-label="移除 ${label(c)}" title="移除 ${esc(c.nameZh)}">${label(c)}${icon('close')}</button>`).join('');
+ $('clear').disabled=!list.length;
+ $('print').disabled=!list.length;
+ $('nav-week').textContent=list.length;
+ $('nav-week').classList.toggle('bad',!!checks.classes.length);
+ $('nav-exam').textContent=list.filter(c=>c.examDate).length;
+ $('nav-exam').classList.toggle('bad',!!checks.exams.length);
+}
+
+function renderWeek(list,checks){
+ const selected6310=selection.get('EE6310');
+ let html='<div class="week-head">时段</div>';
+ for(let d=1;d<=5;d++) html+=`<div class="week-head">${days[d]}<small>${enDays[d]}</small></div>`;
+ for(const [part,start,end] of periods){
+  html+=`<div class="period"><b>${part}</b><small>${start}<i>–</i>${end}</small></div>`;
+  for(let d=1;d<=5;d++){
+   const items=list.filter(c=>inSlot(c,d,start));
+   const n=count(courses.filter(c=>inSlot(c,d,start)));
+   let inner=items.map(c=>eventButton(c,checks.classSet.has(c))).join('');
+   if(selected6310 && d===4 && start==='18:30'){
+    inner+='<button class="event pending" data-preview="EE6310::A" aria-label="EE6310 周四晚上待核实"><strong>EE6310 ?</strong><span>周四待核实</span></button>';
+   }
+   if(!inner && n) inner=`<button data-slot="${d}" data-start="${start}" class="slot-link" aria-label="查看${days[d]}${part}的 ${n} 门课">${icon('add')}${n} 门课</button>`;
+   html+=`<div class="slot ${inner?'':'empty-slot'}">${inner}</div>`;
+  }
+ }
+ $('week').innerHTML=html;
+ $('week-notes').innerHTML=alertBox('上课冲突',checks.classes)+alertBox('考试冲突',checks.exams)+
+  alertBox('上课安排待核实',checks.pending,false)+(!writable?alertBox('本次计划未保存',['浏览器没有开放本地存储。'],false):'');
+ $('week-list').innerHTML=agenda(list.filter(c=>c.day).sort(compareClass),checks,false);
+ $('week-hint').innerHTML=icon('tip')+'点击「＋」按时段找课，点击已选课程查看详情。';
+}
+
+function renderExams(list,checks){
+ const scope=printing?'period':month;
+ const showAll=!list.length;
+ const dated=list.filter(c=>c.examDate).sort(compareExam);
+ const none=list.filter(c=>!c.examDate && c.examNote==='无正式考试');
+ const unknown=list.filter(c=>!c.examDate && c.examNote!=='无正式考试');
+ const from=scope==='period'?date(firstExam):date(scope+'-01');
+ const to=scope==='period'?date(lastExam):new Date(Date.UTC(from.getUTCFullYear(),from.getUTCMonth()+1,0));
+ const start=+from-mondayIndex(from)*dayMs;
+ const end=+to+(6-mondayIndex(to))*dayMs;
+ const events=showAll?allExams:dated;
+ const inView=events.filter(c=>scope==='period'||c.examDate.startsWith(scope));
+ const range=scope==='period'?`${from.getUTCFullYear()} 年 ${from.getUTCMonth()+1} 月 ${from.getUTCDate()} 日 – ${to.getUTCMonth()+1} 月 ${to.getUTCDate()} 日`:`${from.getUTCFullYear()} 年 ${from.getUTCMonth()+1} 月`;
+ const note=showAll?'全部课程 · '+count(inView)+' 门有考试':inView.length+' 场已选考试';
+ $('exam-desc').textContent=range+'　'+note;
+ all('[data-month]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.month===scope)));
+ let html=[...'一二三四五六日'].map((s,i)=>`<div class="cal-head ${i>4?'weekend':''}">周${s}</div>`).join('');
+ for(let dt=start;dt<=end;dt+=dayMs){
+  const today=new Date(dt), id=iso(today);
+  if(scope!=='period'&&!id.startsWith(scope)){html+='<div class="cal-blank" aria-hidden="true"></div>';continue;}
+  const same=inView.filter(c=>c.examDate===id);
+  const n=count(same), collision=same.some(c=>checks.examSet.has(c));
+  const first=scope==='period'&&(today.getUTCDate()===1||dt===start);
+  const mark=(first?today.getUTCMonth()+1+'/':'')+today.getUTCDate();
+  const cls=[mondayIndex(today)>4?'weekend':'',n?'hit':'',collision?'collision':''].join(' ');
+  let chips='';
+  if(n){
+   if(showAll) chips=`<button class="date-search" data-date-search="${id}" aria-label="查看${dateLabel(id)}考试的 ${n} 门课">${n} 门</button>`;
+   else chips=same.map(c=>eventButton(c,checks.examSet.has(c),true)).join('')+
+    `<button class="cal-mark ${collision?'bad':''}" aria-label="${dateLabel(id)} ${n} 场${collision?'有冲突':''}，查看考试" data-agenda="${id}">${collision?'冲突':n+' 场'}</button>`;
+  }
+  html+=`<div data-date="${id}" class="date-cell ${cls}" aria-label="${dateLabel(id)}">
+   <time datetime="${id}" class="num ${first?'month-start':''}">${mark}</time>${chips}
+  </div>`;
+ }
+ $('calendar').innerHTML=html;
+ $('exam-notes').innerHTML=alertBox('考试时间冲突',checks.exams)+
+  (scope!=='period'&&dated.length>inView.length?`<p class="no-exam">本月以外还有 ${dated.length-inView.length} 场考试。<button class="link-btn" data-month="period">查看全部考试周</button></p>`:'');
+ $('exam-detail').innerHTML=(!showAll?agenda(inView,checks,true):'')+
+  (none.length?`<p class="no-exam"><b>无正式考试</b>${none.map(c=>esc(label(c)+' '+c.nameZh)).join('、')}</p>`:'')+
+  (unknown.length?`<p class="no-exam"><b>考试待核实</b>${unknown.map(c=>esc(label(c))).join('、')}</p>`:'');
+ $('exam-hint').innerHTML=icon('tip')+(showAll?'数字表示当天有考试的课程数，点击可筛选。选课后只显示你的考试。':'同一天的考试只有在时间重叠时才标红。');
+}
+function render(){
+ const list=picked(), checks=audit(list);
+ renderCourses();renderStats(list,checks);renderWeek(list,checks);renderExams(list,checks);
+ syncFilters();
+}
+function syncFilters(){
+ all('[data-slot]').forEach(b=>b.classList.toggle('active',day===b.dataset.slot&&slot===b.dataset.start));
+ all('[data-date-search]').forEach(b=>b.classList.toggle('active',examFilter===b.dataset.dateSearch));
+}
+function reset(){
+ $('search').value=''; $('category-filter').value='all';onlyPicked=false;day='all';slot='';examFilter='';
+}
+const scrollMemory={course:0,week:0,exam:0};
+function view(v,top=false){
+ const previous=document.body.dataset.view;
+ if(phone.matches)scrollMemory[previous]=window.scrollY;
+ document.body.dataset.view=v;
+ all('.mobile-nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===v)));
+ if(phone.matches)window.scrollTo({top:top?0:scrollMemory[v],behavior:'instant'});
+}
+function updateFilter(){
+ renderCourses(true);syncFilters();
+}
+function jumpToCourses(){
+ updateFilter();
+ if(phone.matches)view('course',true);
+ else{
+  const head=$('catalogue').getBoundingClientRect();
+  if(head.top<0||head.top>140) $('catalogue').scrollIntoView({block:'start'});
+ }
+}
+$('months').innerHTML='<button data-month="period">考试周</button>'+examMonths.map(m=>`<button data-month="${m}">${Number(m.slice(5))} 月</button>`).join('');
+$('search').addEventListener('input',updateFilter);
+$('category-filter').addEventListener('change',updateFilter);
+$('only-picked').addEventListener('click',()=>{
+ const next=!onlyPicked;
+ reset();onlyPicked=next;updateFilter();
+});
+$('clear').addEventListener('click',()=>{
+ const before=picked();selection.clear();onlyPicked=false;persist();render();showToast('已清空 '+before.length+' 门课',before);
+});
+$('print').addEventListener('click',()=>window.print());
+function printRange(flag){printing=flag;renderExams(picked(),audit(picked()))}
+window.addEventListener('beforeprint',()=>printRange(true));
+window.addEventListener('afterprint',()=>printRange(false));
+document.addEventListener('change',e=>{
+ if(!e.target.hasAttribute('data-paper-term'))return;
+ paperTerm=e.target.value;
+ all('[data-paper-term]').forEach(s=>s.value=paperTerm);
+ all('[data-paper]').forEach(a=>a.href=paperUrl(byKey.get(a.dataset.paper)));
+});
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const d=b.dataset;
+ if('help' in d){$('help').showModal();return;}
+ if('close' in d){b.closest('dialog').close();return;}
+ if(d.view){view(d.view);return;}
+ if(d.key||d.remove){
+  b.closest('dialog')?.close();
+  change(byKey.get(d.key||d.remove));return;
+ }
+ if(d.preview){preview(byKey.get(d.preview));return;}
+ if('undo' in d && undo){
+  selection.clear();
+  for(const c of undo) selection.set(c.code,c);
+  undo=null;$('toast').hidden=true;persist();render();return;
+ }
+ if(d.month){
+  month=d.month;
+  renderExams(picked(),audit(picked()));syncFilters();return;
+ }
+ if(d.agenda){
+  const target=all('#exam-detail [data-preview]').find(btn=>byKey.get(btn.dataset.preview).examDate===d.agenda);
+  if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'center'});}
+  return;
+ }
+ if(d.slot||d.dateSearch){
+  const repeated=b.classList.contains('active');
+  reset();
+  if(!repeated && d.slot){day=d.slot;slot=d.start;}
+  if(!repeated && d.dateSearch)examFilter=d.dateSearch;
+  jumpToCourses();return;
+ }
+ if(d.day){slot='';day=d.day;updateFilter();return;}
+ if('reset' in d){reset();updateFilter();}
+});
+render();
+</script>
+</body>
+</html>
+
