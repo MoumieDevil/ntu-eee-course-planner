@@ -80,6 +80,9 @@ h2{font-weight:710;font-size:20px;letter-spacing:.01em}
 .days button:hover{background:#e1ebe7}
 .days button[aria-pressed=true]{background:var(--green);color:white;box-shadow:0 2px 4px #18493417}
 .days button[aria-pressed=true] small{color:#c3ead9}
+.sort-row{margin-top:12px;gap:8px}
+.sort-row .sort-label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--sub)}
+.sort-row .i{width:16px;height:16px}
 #filter-status:empty{display:none}
 #filter-status{margin-top:10px;display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--green)}
 .link-btn{color:var(--green);font-size:13px;font-weight:600}
@@ -463,6 +466,13 @@ dialog .row{flex-wrap:nowrap}
     <button data-day="4" aria-pressed="false">周四<small></small></button>
     <button data-day="5" aria-pressed="false">周五<small></small></button>
     <button data-day="0" aria-pressed="false">待定<small></small></button>
+   </div>
+   <div class="row sort-row">
+    <span class="sort-label" id="sort-label"><svg class="i" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h11M4 11h8M4 17h5M18 5v15m-4-4 4 4 4-4"/></svg>排序方式</span>
+    <div class="switch" id="course-sort" role="group" aria-labelledby="sort-label">
+     <button type="button" data-sort="weekday" aria-pressed="true" aria-controls="course-list">按星期</button>
+     <button type="button" data-sort="code" aria-pressed="false" aria-controls="course-list">按课程编号</button>
+    </div>
    </div>
    <div id="filter-status"></div>
   </div>
@@ -1138,13 +1148,21 @@ const dateLabel = s => {
 
 const compareExam = (a,b) => a.examDate.localeCompare(b.examDate) || a.examStart.localeCompare(b.examStart) || a.code.localeCompare(b.code);
 const compareClass = (a,b) => (a.day||8)-(b.day||8) || a.start.localeCompare(b.start) || a.code.localeCompare(b.code);
+const codeOrder = new Intl.Collator('en',{numeric:true});
+const compareCode = (a,b) => codeOrder.compare(a.code,b.code) || codeOrder.compare(a.group,b.group);
 const allExams = courses.filter(c=>c.examDate).sort(compareExam);
 const examMonths = [...new Set(allExams.map(c=>c.examDate.slice(0,7)))];
 const firstExam = allExams[0].examDate;
 const lastExam = allExams[allExams.length-1].examDate;
 const dayButtons = all('#day-filter button');
+const sortButtons = all('#course-sort button');
 const phone = matchMedia('(max-width: 980px)');
 const storeKey = 'ntu-eee-planner/2026-27/sem2/v2';
+const orderKey = storeKey + '/sort';
+let courseOrder = 'weekday';
+try {
+ if(localStorage.getItem(orderKey)==='code') courseOrder='code';
+} catch {} // Sorting still works when browser storage is disabled.
 const selection = new Map();
 let day = 'all', onlyPicked = false, slot = '', examFilter = '', month = 'period', paperTerm = '2';
 let printing = false, undo = null, timer;
@@ -1312,19 +1330,25 @@ function renderCourses(reset=false){
   button.querySelector('small').textContent=count(base.filter(c=>matchesDay(c,d)));
  });
  $('only-picked').setAttribute('aria-pressed',String(onlyPicked));
- const visible=base.filter(c=>matchesDay(c,day)&&(!slot||c.start===slot)).sort(compareClass);
+ sortButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.sort===courseOrder)));
+ const byCode=courseOrder==='code';
+ const visible=base.filter(c=>matchesDay(c,day)&&(!slot||c.start===slot)).sort(byCode?compareCode:compareClass);
  const n=count(visible);
  $('result-count').textContent=`${n} 门`;
  const cause=examFilter?dateLabel(examFilter)+' 考试':slot?days[+day]+' '+slot+' 上课':onlyPicked?'仅看已选':'筛选结果';
  $('filter-status').innerHTML=(q||category!=='all'||day!=='all'||onlyPicked||examFilter)?
   `<span>${cause} · ${visible.length} 个班组</span><button class="link-btn" data-reset>重置筛选</button>`:'';
- const chunks=[];
- for(const d of [1,2,3,4,5,0]){
-  const group=visible.filter(c=>c.day===d);
-  if(!group.length)continue;
-  const possible=day==='4'&&d===5;
-  chunks.push(`<h3 class="day-group"><strong>${possible?'周四晚待核实':days[d]}</strong>
-    <span>${possible?'':enDays[d]}</span><small>${group.length} 个班组</small></h3>`);
+ const chunks=[], groups=new Map();
+ for(const c of visible){
+  const id=byCode?c.code.slice(0,-2)+'xx':c.day;
+  if(!groups.has(id)) groups.set(id,[]);
+  groups.get(id).push(c);
+ }
+ for(const [id,group] of groups){
+  const possible=!byCode&&day==='4'&&id===5;
+  const heading=byCode?id:possible?'周四晚待核实':days[id];
+  chunks.push(`<h3 class="day-group"><strong>${heading}</strong>
+    <span>${byCode||possible?'':enDays[id]}</span><small>${group.length} 个班组</small></h3>`);
   for(const c of group)chunks.push(card(c,expanded.has(key(c))));
  }
  list.innerHTML=chunks.join('')||`<div class="empty">${onlyPicked&&!selection.size?'还没有已选课程':'没有符合条件的课程'}<button class="link-btn" data-reset>查看全部课程</button></div>`;
@@ -1530,6 +1554,11 @@ document.addEventListener('click',e=>{
   jumpToCourses();return;
  }
  if(d.day){slot='';day=d.day;updateFilter();return;}
+ if(d.sort && d.sort!==courseOrder){
+  courseOrder=d.sort;
+  try { localStorage.setItem(orderKey,courseOrder); } catch {}
+  updateFilter();return;
+ }
  if('reset' in d){reset();updateFilter();}
 });
 render();
